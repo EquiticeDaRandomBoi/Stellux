@@ -15,10 +15,21 @@ import java.util.List;
 
 public class StelluxScreen extends Screen {
 
-    private static final int LEFT_W = 160;
-    private static final int HEADER_H = 36;
-    private static final int PAD = 6;
-    private static final int ENTRY_H = 24;
+    private static final int BG        = 0xF2101014;
+    private static final int SIDEBAR   = 0xFF14141A;
+    private static final int BORDER    = 0xFF222230;
+    private static final int ACCENT    = 0xFF6650EE;
+    private static final int SEL_BG    = 0xFF1C1C2C;
+    private static final int ROW_HVR   = 0xFF181820;
+    private static final int TXT_HI    = 0xFFEEEEFF;
+    private static final int TXT_MID   = 0xFFAAAAAF;
+    private static final int TXT_DIM   = 0xFF66667A;
+
+    private static final int LEFT_W  = 172;
+    private static final int HEADER_H = 42;
+    private static final int PAD      = 10;
+    private static final int ROW_H    = 26;
+    private static final int ENTRY_H  = 22;
 
     private final Screen parent;
     private final List<ModRegistration> mods = new ArrayList<>();
@@ -38,9 +49,9 @@ public class StelluxScreen extends Screen {
         rebuildSettingsWidgets();
 
         addRenderableWidget(
-            Button.builder(Component.literal("Done"), btn -> onClose())
-                .pos(width - 64 - PAD, height - 20 - PAD)
-                .size(64, 20)
+            Button.builder(Component.literal("Close"), btn -> onClose())
+                .pos(width - 58 - 6, height - 24 - 6)
+                .size(58, 20)
                 .build()
         );
     }
@@ -52,66 +63,95 @@ public class StelluxScreen extends Screen {
         if (mods.isEmpty()) return;
 
         ModRegistration reg = mods.get(selectedIndex);
-        int panelX = LEFT_W + PAD * 2;
-        int panelW = width - panelX - PAD;
+        int px = LEFT_W + PAD;
+        int pw = width - px - PAD;
         int y = HEADER_H + PAD;
 
         for (SettingsEntry<?> entry : reg.getEntries()) {
-            AbstractSettingsWidget w = SettingsWidgetFactory.create(entry, panelX, y, panelW, ENTRY_H);
+            AbstractSettingsWidget w = SettingsWidgetFactory.create(entry, px, y, pw, ENTRY_H);
             settingsWidgets.add(w);
             addRenderableWidget(w);
-            y += ENTRY_H + 2;
+            y += ENTRY_H + 3;
         }
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        renderBackground(g, mouseX, mouseY, delta);
-        renderLeftPanel(g, mouseX, mouseY);
-        renderRightHeader(g);
+        g.fill(0, 0, width, height, BG);
+        drawSidebar(g, mouseX, mouseY);
+        drawHeader(g);
+        g.vLine(LEFT_W, 0, height, BORDER);
         super.render(g, mouseX, mouseY, delta);
     }
 
-    private void renderLeftPanel(GuiGraphics g, int mouseX, int mouseY) {
-        g.fill(0, 0, LEFT_W, height, 0xCC1A1A2E);
-        g.drawString(font, "Stellux", PAD, PAD, 0xFF9999FF);
-        g.hLine(0, LEFT_W, HEADER_H - 2, 0xFF444466);
-        int y = HEADER_H + PAD;
+    private void drawSidebar(GuiGraphics g, int mouseX, int mouseY) {
+        g.fill(0, 0, LEFT_W, height, SIDEBAR);
+
+        // title row
+        g.fill(0, 0, LEFT_W, HEADER_H, 0xFF101018);
+        g.drawString(font, "Stellux", PAD, (HEADER_H - 8) / 2, ACCENT);
+        g.fill(0, HEADER_H - 1, LEFT_W, HEADER_H, BORDER);
+
+        if (mods.isEmpty()) {
+            g.drawString(font, "No mods registered", PAD, HEADER_H + PAD, TXT_DIM);
+            return;
+        }
+
+        int y = HEADER_H + 4;
         for (int i = 0; i < mods.size(); i++) {
             boolean sel = i == selectedIndex;
-            if (sel) g.fill(0, y - 2, LEFT_W - 1, y + 14, 0x99334466);
-            g.drawString(font, mods.get(i).getDisplayName(), PAD + 2, y, sel ? 0xFF9999FF : 0xFFCCCCCC);
-            y += 18;
+            boolean hov = mouseX >= 0 && mouseX < LEFT_W && mouseY >= y && mouseY < y + ROW_H;
+
+            if (sel) {
+                g.fill(0, y, LEFT_W, y + ROW_H, SEL_BG);
+                g.fill(0, y, 3, y + ROW_H, ACCENT);
+            } else if (hov) {
+                g.fill(0, y, LEFT_W, y + ROW_H, ROW_HVR);
+            }
+
+            int color = sel ? TXT_HI : (hov ? TXT_MID : 0xFF888899);
+            g.drawString(font, mods.get(i).getDisplayName(), PAD + 6, y + (ROW_H - 8) / 2, color);
+            y += ROW_H;
         }
     }
 
-    private void renderRightHeader(GuiGraphics g) {
-        g.fill(LEFT_W + PAD, 0, width, HEADER_H, 0xCC0D0D1A);
-        if (!mods.isEmpty())
-            g.drawString(font, mods.get(selectedIndex).getDisplayName() + " Settings", LEFT_W + PAD * 2, PAD, 0xFFFFFFFF);
-        g.hLine(LEFT_W + PAD, width, HEADER_H - 2, 0xFF444466);
+    private void drawHeader(GuiGraphics g) {
+        g.fill(LEFT_W + 1, 0, width, HEADER_H, 0xFF0D0D12);
+        g.fill(LEFT_W + 1, HEADER_H - 1, width, HEADER_H, BORDER);
+
+        if (!mods.isEmpty()) {
+            String name = mods.get(selectedIndex).getDisplayName();
+            g.drawString(font, name, LEFT_W + PAD + 2, (HEADER_H - 8) / 2, TXT_HI);
+        } else {
+            g.drawString(font, "No mods found", LEFT_W + PAD + 2, (HEADER_H - 8) / 2, TXT_DIM);
+        }
+
+        if (mods.isEmpty()) {
+            int cx = (LEFT_W + width) / 2, cy = height / 2;
+            String msg = "No mods are registered with Stellux yet.";
+            g.drawCenteredString(font, msg, cx, cy - 10, TXT_DIM);
+            g.drawCenteredString(font, "Add StelluxAPI.register(...) in your mod's client init.", cx, cy + 4, 0xFF444455);
+        }
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean focused) {
         double mx = event.x(), my = event.y();
 
-        // Left panel mod selection
-        if (mx >= 0 && mx < LEFT_W) {
-            int y = HEADER_H + PAD;
+        if (mx >= 0 && mx < LEFT_W && my >= HEADER_H) {
+            int y = HEADER_H + 4;
             for (int i = 0; i < mods.size(); i++) {
-                if (my >= y - 2 && my < y + 14) {
+                if (my >= y && my < y + ROW_H) {
                     if (selectedIndex != i) {
                         selectedIndex = i;
                         rebuildSettingsWidgets();
                     }
                     return true;
                 }
-                y += 18;
+                y += ROW_H;
             }
         }
 
-        // Open dropdowns need to intercept any click first
         for (AbstractSettingsWidget w : settingsWidgets) {
             if (w instanceof DropdownWidget<?> dw && dw.isOpen()) {
                 if (dw.mouseClicked(event, focused)) return true;
@@ -120,14 +160,12 @@ public class StelluxScreen extends Screen {
 
         boolean handled = super.mouseClicked(event, focused);
 
-        // After click, set focus for keyboard-capturing widgets
         for (AbstractSettingsWidget w : settingsWidgets) {
             if (w.isMouseOver(mx, my)) {
                 if (w instanceof KeybindWidget || w instanceof ColorWidget) setFocused(w);
                 break;
             }
         }
-
         return handled;
     }
 

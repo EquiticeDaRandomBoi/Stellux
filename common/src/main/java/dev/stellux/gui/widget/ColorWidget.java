@@ -10,7 +10,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class ColorWidget extends AbstractSettingsWidget {
 
-    private static final int SWATCH = 14;
+    private static final int SW = 16;
     private final ColorEntry colorEntry;
     private boolean editing = false;
     private StringBuilder hexInput = new StringBuilder();
@@ -22,27 +22,30 @@ public class ColorWidget extends AbstractSettingsWidget {
 
     @Override
     public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.drawString(Minecraft.getInstance().font, colorEntry.getLabel(), getX() + 2, getY() + (height - 8) / 2, isHovered ? 0xFFFFFFFF : 0xFFCCCCCC);
-        int sx = getX() + width - SWATCH - 4;
-        int sy = getY() + (height - SWATCH) / 2;
-        g.fill(sx - 1, sy - 1, sx + SWATCH + 1, sy + SWATCH + 1, 0xFFAAAAAA);
-        g.fill(sx, sy, sx + SWATCH, sy + SWATCH, colorEntry.getValue() | 0xFF000000);
+        g.drawString(Minecraft.getInstance().font, colorEntry.getLabel(), getX() + 2, getY() + (height - 8) / 2, isHovered ? 0xFFDDDDFF : 0xFFAAAAAF);
+
+        int sx = getX() + width - SW - 2;
+        int sy = getY() + (height - SW) / 2;
+
+        // swatch border
+        g.fill(sx - 1, sy - 1, sx + SW + 1, sy + SW + 1, 0xFF444455);
+        g.fill(sx, sy, sx + SW, sy + SW, colorEntry.getValue() | 0xFF000000);
+
         if (editing) {
-            String display = "#" + hexInput + (hexInput.length() < 6 ? "_" : "");
-            g.fill(getX() + width - 86, getY() + 2, sx - 2, getY() + height - 2, 0xFF222244);
-            g.drawString(Minecraft.getInstance().font, display, getX() + width - 84, getY() + (height - 8) / 2, 0xFFFFFFFF);
+            String hex = "#" + hexInput + (hexInput.length() < 6 ? "_" : "");
+            int bx = getX() + width - SW - 6 - Minecraft.getInstance().font.width("######") - 12;
+            g.fill(bx - 2, getY() + 1, sx - 4, getY() + height - 1, 0xFF1E1E2E);
+            g.drawString(Minecraft.getInstance().font, hex, bx, getY() + (height - 8) / 2, 0xFFCCCCFF);
+        } else {
+            String hexStr = String.format("#%06X", colorEntry.getValue() & 0xFFFFFF);
+            g.drawString(Minecraft.getInstance().font, hexStr, getX() + width - SW - 6 - Minecraft.getInstance().font.width(hexStr) - 4, getY() + (height - 8) / 2, 0xFF555568);
         }
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean focused) {
-        if (editing) {
-            applyHex();
-            editing = false;
-        } else {
-            hexInput = new StringBuilder(String.format("%06X", colorEntry.getValue() & 0xFFFFFF));
-            editing = true;
-        }
+        if (editing) { applyHex(); editing = false; }
+        else { hexInput = new StringBuilder(String.format("%06X", colorEntry.getValue() & 0xFFFFFF)); editing = true; }
         playButtonClickSound(Minecraft.getInstance().getSoundManager());
     }
 

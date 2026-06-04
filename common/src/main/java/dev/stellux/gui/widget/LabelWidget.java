@@ -13,8 +13,10 @@ public class LabelWidget extends AbstractSettingsWidget {
 
     @Override
     public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.hLine(getX(), getX() + width, getY() + height - 1, 0xFF555566);
-        g.drawString(Minecraft.getInstance().font, entry.getLabel(), getX() + 2, getY() + (height - 8) / 2, 0xFFAAAAAA);
+        String text = entry.getLabel().toUpperCase();
+        int ty = getY() + height - 10;
+        g.drawString(Minecraft.getInstance().font, text, getX() + 2, ty, 0xFF6650EE);
+        g.hLine(getX() + Minecraft.getInstance().font.width(text) + 6, getX() + width, ty + 3, 0xFF252530);
     }
 
     @Override

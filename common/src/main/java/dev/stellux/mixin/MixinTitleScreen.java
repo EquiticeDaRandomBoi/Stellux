@@ -25,7 +25,7 @@ public abstract class MixinTitleScreen extends Screen {
             Button.builder(Component.literal("Stellux"), btn -> {
                 minecraft.setScreen(new StelluxScreen(this));
             })
-            .pos(width - btnW - 4, height - btnH - 4)
+            .pos(width - btnW - 4, height - btnH - 28)
             .size(btnW, btnH)
             .build()
         );

@@ -8,7 +8,11 @@ import net.minecraft.client.input.MouseButtonEvent;
 
 public class SliderWidget<T extends Number> extends AbstractSettingsWidget {
 
-    private static final int SW = 100, SH = 8;
+    private static final int SW = 96, SH = 6;
+    private static final int TRACK = 0xFF2A2A3C;
+    private static final int FILL  = 0xFF6650EE;
+    private static final int KNOB  = 0xFFCCCCEE;
+
     private final SliderEntry<T> slider;
 
     public SliderWidget(SliderEntry<T> entry, int x, int y, int width, int height) {
@@ -17,15 +21,25 @@ public class SliderWidget<T extends Number> extends AbstractSettingsWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        g.text(Minecraft.getInstance().font, slider.getLabel(), getX() + 2, getY() + (height - 8) / 2, isHovered ? 0xFFFFFFFF : 0xFFCCCCCC);
-        int sx = getX() + width - SW - 4, sy = getY() + (height - SH) / 2;
-        g.fill(sx, sy, sx + SW, sy + SH, 0xFF444444);
-        int kx = sx + (int) (computeRatio() * (SW - 8));
-        g.fill(kx, sy - 2, kx + 8, sy + SH + 2, 0xFF9999FF);
+    public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        g.text(Minecraft.getInstance().font, slider.getLabel(), getX() + 2, getY() + (height - 8) / 2, isHovered ? 0xFFDDDDFF : 0xFFAAAAAF);
+
+        int sx = getX() + width - SW - 2;
+        int sy = getY() + (height - SH) / 2;
+
+        // track background
+        g.fill(sx, sy, sx + SW, sy + SH, TRACK);
+        // filled portion
+        int filled = (int) (computeRatio() * SW);
+        if (filled > 0) g.fill(sx, sy, sx + filled, sy + SH, FILL);
+        // knob
+        int kx = sx + filled - 3;
+        g.fill(kx, sy - 2, kx + 6, sy + SH + 2, KNOB);
+
+        // value label above knob
         String val = formatValue();
         int vw = Minecraft.getInstance().font.width(val);
-        g.text(Minecraft.getInstance().font, val, sx + SW / 2 - vw / 2, getY() + (height - 8) / 2, 0xFFFFFFFF);
+        g.text(Minecraft.getInstance().font, val, getX() + width - SW - 2 - vw - 4, getY() + (height - 8) / 2, 0xFF888899);
     }
 
     @Override
@@ -46,15 +60,18 @@ public class SliderWidget<T extends Number> extends AbstractSettingsWidget {
 
     private String formatValue() {
         return slider.getType() == SettingsEntry.EntryType.SLIDER_FLOAT
-            ? String.format("%.2f", slider.getValue().floatValue()) : String.valueOf(slider.getValue().intValue());
+            ? String.format("%.2f", slider.getValue().floatValue())
+            : String.valueOf(slider.getValue().intValue());
     }
 
     @SuppressWarnings("unchecked")
     private void updateValue(double mouseX) {
-        int sx = getX() + width - SW - 4;
+        int sx = getX() + width - SW - 2;
         float r = (float) Math.clamp((mouseX - sx) / SW, 0.0, 1.0);
         double mn = slider.getMin().doubleValue(), mx = slider.getMax().doubleValue(), raw = mn + r * (mx - mn);
-        if (slider.getType() == SettingsEntry.EntryType.SLIDER_FLOAT) ((SliderEntry<Float>) slider).setValue((float) raw);
-        else ((SliderEntry<Integer>) slider).setValue((int) Math.round(raw));
+        if (slider.getType() == SettingsEntry.EntryType.SLIDER_FLOAT)
+            ((SliderEntry<Float>) slider).setValue((float) raw);
+        else
+            ((SliderEntry<Integer>) slider).setValue((int) Math.round(raw));
     }
 }
