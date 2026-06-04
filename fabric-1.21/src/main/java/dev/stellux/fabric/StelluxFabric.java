@@ -12,7 +12,7 @@ public class StelluxFabric implements ClientModInitializer {
     public void onInitializeClient() {
         StelluxConfig.init(FabricLoader.getInstance().getConfigDir());
 
-        if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+        if (FabricLoader.getInstance().isDevelopmentEnvironment() || Boolean.getBoolean("stellux.demo")) {
             StelluxAPI.register(
                 ModRegistration.builder("stellux_demo", "Example Mod")
                     .entry(LabelEntry.of("general", "General"))

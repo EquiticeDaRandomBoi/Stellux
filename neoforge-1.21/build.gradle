@@ -11,6 +11,14 @@ java {
 
 neoForge {
     version = "21.11.42"
+
+    runs {
+        client {
+            client()
+            jvmArguments = ["-Dstellux.demo=true"]
+        }
+    }
+
     mods {
         stellux {
             sourceSet(sourceSets.main)
