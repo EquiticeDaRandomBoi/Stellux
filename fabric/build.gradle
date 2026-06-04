@@ -1,0 +1,71 @@
+plugins {
+    id "fabric-loom" version "1.9-SNAPSHOT"
+    id "com.modrinth.minotaur" version "2.+"
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        stellux {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs project(":common").sourceSets.main.java.srcDirs
+        }
+        resources {
+            srcDirs project(":common").sourceSets.main.resources.srcDirs
+        }
+    }
+}
+
+configurations {
+    commonImplementation
+    implementation.extendsFrom(commonImplementation)
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    implementation "com.google.code.gson:gson:2.10.1"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand version: project.version
+    }
+}
+
+jar {
+    from("../LICENSE") {
+        rename { "LICENSE_stellux" }
+    }
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN") ?: findProperty("modrinth_token") ?: ""
+    projectId = "stellux"
+    versionNumber = project.mod_version
+    versionType = "release"
+    uploadFile = tasks.remapJar
+    gameVersions = ["1.21.4"]
+    loaders = ["fabric"]
+    changelog = "See GitHub releases for full changelog."
+    syncBodyFrom = rootProject.file("modrinth.md")
+    dependencies {
+        required.project "fabric-api"
+    }
+}
+
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)

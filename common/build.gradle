@@ -1,0 +1,13 @@
+plugins {
+    id "java"
+}
+
+dependencies {
+    // Minecraft is provided at runtime by loader subprojects — we compile against
+    // a stub / the loader-specific compile deps are set in fabric/neoforge builds.
+    // For common code we only need what both loaders expose.
+    compileOnly "com.google.code.gson:gson:2.10.1"
+}
+
+// Common sources are included directly by fabric/neoforge subprojects via
+// sourceSets.main.java.srcDirs — no jar publishing needed for common alone.

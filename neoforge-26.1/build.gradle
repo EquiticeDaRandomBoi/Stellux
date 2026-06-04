@@ -1,0 +1,48 @@
+plugins {
+    id "net.neoforged.moddev" version "2.0.141"
+    id "com.modrinth.minotaur" version "2.+"
+}
+
+java {
+    withSourcesJar()
+}
+
+neoForge {
+    version = "26.1.2.71"
+    mods {
+        stellux {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// neoforge-26.1 uses its own self-contained source tree (26.1 API is not compatible with 1.21.x common)
+
+dependencies {
+    implementation "com.google.code.gson:gson:2.10.1"
+}
+
+processResources {
+    inputs.property "version", project.mod_version
+    filesMatching("META-INF/neoforge.mods.toml") { expand version: project.mod_version }
+}
+
+tasks.named("jar") {
+    archiveBaseName = "stellux-neoforge"
+    archiveVersion = "26.1-v${project.mod_version}+neoforge"
+    from("../LICENSE") { rename { "LICENSE_stellux" } }
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN") ?: findProperty("modrinth_token") ?: ""
+    projectId = "stellux"
+    versionNumber = "26.1-v${project.mod_version}+neoforge"
+    versionName = "[26.1-26.1.2] Stellux v${project.mod_version} (NeoForge)"
+    versionType = "release"
+    uploadFile = tasks.jar
+    gameVersions = ["26.1", "26.1.1", "26.1.2"]
+    loaders = ["neoforge"]
+    changelog = "Initial release of Stellux v${project.mod_version} for Minecraft 26.1 through 26.1.2 on NeoForge."
+    syncBodyFrom = rootProject.file("modrinth.md").text
+}
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)

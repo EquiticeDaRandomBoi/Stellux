@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "quilt_loader": {
+    "group": "dev.stellux",
+    "id": "stellux",
+    "version": "${version}",
+    "metadata": {
+      "name": "Stellux",
+      "description": "A settings menu library that lets mods register configuration screens in a unified UI.",
+      "contributors": {
+        "YourName": "Owner"
+      },
+      "contact": {
+        "sources": "https://github.com/yourname/stellux"
+      },
+      "license": "MIT",
+      "icon": "assets/stellux/textures/gui/icon.png"
+    },
+    "intermediate_mappings": "net.fabricmc:intermediary",
+    "entrypoints": {
+      "client_init": ["dev.stellux.fabric.StelluxFabric"]
+    },
+    "depends": [
+      {
+        "id": "quilted_fabric_api",
+        "versions": ">=7.0.0"
+      },
+      {
+        "id": "minecraft",
+        "versions": ">=1.21 <1.22"
+      },
+      {
+        "id": "java",
+        "versions": ">=21"
+      }
+    ]
+  },
+  "mixin": ["stellux.mixins.json"]
+}

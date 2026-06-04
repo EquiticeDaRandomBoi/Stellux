@@ -1,0 +1,57 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "1.16-SNAPSHOT"
+    id "com.modrinth.minotaur" version "2.+"
+}
+
+java {
+    withSourcesJar()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        stellux {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+
+dependencies {
+    minecraft "com.mojang:minecraft:26.1"
+    implementation "net.fabricmc:fabric-loader:0.19.2"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.145.1+26.1"
+    implementation "com.google.code.gson:gson:2.10.1"
+}
+
+processResources {
+    inputs.property "version", project.mod_version
+    filesMatching("fabric.mod.json") { expand version: project.mod_version }
+    filesMatching("quilt.mod.json") { expand version: project.mod_version }
+}
+
+// jar task and modrinth will be configured after project evaluation
+afterEvaluate {
+    def jarTask = tasks.findByName("jar")
+    if (jarTask) {
+        jarTask.archiveBaseName = "stellux"
+        jarTask.archiveVersion = "26.1-v${project.mod_version}+fabric"
+    }
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN") ?: findProperty("modrinth_token") ?: ""
+    projectId = "stellux"
+    versionNumber = "26.1-v${project.mod_version}+fabric"
+    versionName = "[26.1-26.1.2] Stellux v${project.mod_version} (Fabric/Quilt)"
+    versionType = "release"
+    uploadFile = tasks.jar
+    gameVersions = ["26.1", "26.1.1", "26.1.2"]
+    loaders = ["fabric", "quilt"]
+    changelog = "Initial release of Stellux v${project.mod_version} for Minecraft 26.1 through 26.1.2."
+    syncBodyFrom = rootProject.file("modrinth.md").text
+    dependencies {
+        required.project "fabric-api"
+    }
+}

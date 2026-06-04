@@ -1,0 +1,40 @@
+# Build output
+.gradle/
+build/
+*/build/
+out/
+
+# Compiled files
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Run directories from mod dev
+run/
+*/run/
+runs/
+
+# Local Gradle config
+local.properties
+gradle-local.properties
+
+# Dev tool state and local session data
+.dev/
+.local/
+.session/
+.cache/
+*.tmp
+*.log

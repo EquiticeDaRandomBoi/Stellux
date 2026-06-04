@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+    modId = "stellux"
+    version = "${version}"
+    displayName = "Stellux"
+    description = '''
+A settings menu library that lets mods register configuration screens in a unified UI.
+'''
+    logoFile = "assets/stellux/textures/gui/icon.png"
+
+[[dependencies.stellux]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.4,)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.stellux]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21.4,)"
+    ordering = "NONE"
+    side = "CLIENT"

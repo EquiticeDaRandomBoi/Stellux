@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.stellux.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MixinTitleScreen",
+    "MixinPauseScreen"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

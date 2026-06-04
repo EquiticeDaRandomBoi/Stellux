@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "stellux",
+  "version": "${version}",
+  "name": "Stellux",
+  "description": "A settings menu library that lets mods register configuration screens in a unified UI.",
+  "authors": ["YourName"],
+  "contact": {
+    "sources": "https://github.com/yourname/stellux"
+  },
+  "license": "MIT",
+  "icon": "assets/stellux/textures/gui/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.stellux.fabric.StelluxFabric"]
+  },
+  "mixins": ["stellux.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": ">=1.21 <1.22"
+  }
+}

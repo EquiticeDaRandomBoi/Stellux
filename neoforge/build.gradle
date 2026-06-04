@@ -1,0 +1,63 @@
+plugins {
+    id "net.neoforged.moddev" version "2.0.78"
+    id "com.modrinth.minotaur" version "2.+"
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        stellux {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs project(":common").sourceSets.main.java.srcDirs
+        }
+        resources {
+            srcDirs project(":common").sourceSets.main.resources.srcDirs
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.code.gson:gson:2.10.1"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand version: project.version
+    }
+}
+
+jar {
+    from("../LICENSE") {
+        rename { "LICENSE_stellux" }
+    }
+}
+
+modrinth {
+    token = System.getenv("MODRINTH_TOKEN") ?: findProperty("modrinth_token") ?: ""
+    projectId = "stellux"
+    versionNumber = "${project.mod_version}-neoforge"
+    versionType = "release"
+    uploadFile = tasks.jar
+    gameVersions = ["1.21.4"]
+    loaders = ["neoforge"]
+    changelog = "See GitHub releases for full changelog."
+    syncBodyFrom = rootProject.file("modrinth.md")
+}
+
+tasks.modrinth.dependsOn(tasks.modrinthSyncBody)

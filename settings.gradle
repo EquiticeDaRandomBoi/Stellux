@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.neoforged.net/releases" }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "stellux"
+include("common", "fabric-1.21", "fabric-26.1", "neoforge-1.21", "neoforge-26.1")
