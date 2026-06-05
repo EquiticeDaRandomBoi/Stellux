@@ -80,4 +80,5 @@ public class DropdownWidget<T> extends AbstractSettingsWidget {
     }
 
     public boolean isOpen() { return open; }
+    public void close() { open = false; }
 }
